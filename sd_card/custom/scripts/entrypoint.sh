@@ -255,7 +255,16 @@ wait_rtsp_listening 30
 
 if [ "${PTZ_HOME_ON_BOOT:-0}" = "1" ] && [ "$(cat /tmp/hw_ptz 2>/dev/null)" != "0" ]; then
   # recalage sur les butees : rend les positions absolues ONVIF fiables
-  /bin/sh "${SCRIPTS_DIR}/ptz_move" -h >/dev/null 2>&1 &
+  (
+    /bin/sh "${SCRIPTS_DIR}/ptz_move" -h >/dev/null 2>&1
+    # puis position de base choisie par l'utilisateur, si elle existe
+    if [ -s "${STATE_DIR}/ptz_home" ]; then
+      sleep 2
+      n=0
+      while [ "$(/bin/sh "${SCRIPTS_DIR}/is_moving" 2>/dev/null)" = "1" ] && [ "${n}" -lt 60 ]; do sleep 1; n=$((n+1)); done
+      /bin/sh "${SCRIPTS_DIR}/ptz_move" -H >/dev/null 2>&1
+    fi
+  ) &
   log "PTZ recale (home)"
 fi
 

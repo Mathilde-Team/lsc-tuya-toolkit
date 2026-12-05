@@ -59,6 +59,8 @@ case "$ACTION" in
         ;;
     set_home_position)
         cp "${POS_FILE}" "${STATE_DIR}/ptz_home" 2>/dev/null || true
+        mkdir -p "${SD_STATE}" 2>/dev/null
+        cp "${POS_FILE}" "${SD_STATE}/ptz_home" 2>/dev/null && sync
         echo "OK"
         ;;
     get_presets)
