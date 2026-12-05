@@ -27,4 +27,13 @@ if [ "$1" = "-p" ]; then
     exec "${PTZCTL}" -j "${TRIPLE}"
 fi
 
+# Position de base utilisateur (pan,tilt,zoom en degres), memorisee sur la SD
+if [ "$1" = "-H" ]; then
+    HOME_F="/tmp/ptzstate/ptz_home"
+    [ -f "${HOME_F}" ] || HOME_F="/tmp/sd/custom/state/ptz_home"
+    TRIPLE="$(LC_ALL=C awk -F, 'NF>=2 {printf "%.4f,%.4f,0", $1/180-1, $2/98-1; exit}' "${HOME_F}" 2>/dev/null)"
+    [ -n "${TRIPLE}" ] || exit 1
+    exec "${PTZCTL}" -j "${TRIPLE}"
+fi
+
 exec "${PTZCTL}" "$@"
